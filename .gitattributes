@@ -1,0 +1,22 @@
+* text=auto
+*.cpp   text
+*.h     text
+*.hpp   text
+*.md    text
+*.txt   text
+*.cmake text
+CMakeLists.txt text
+*.glsl  text
+*.vert  text
+*.frag  text
+*.ps1   text eol=crlf
+*.png   binary
+*.jpg   binary
+*.tga   binary
+*.dds   binary
+*.gltf  binary
+*.glb   binary
+*.fbx   binary
+*.obj   binary
+*.wav   binary
+*.ogg   binary
