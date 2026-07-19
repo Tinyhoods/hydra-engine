@@ -27,7 +27,7 @@ question about what is left to build.
 |---|---|
 | **Repo** | `https://github.com/Tinyhoods/hydra-engine` (public) |
 | **Local root** | `C:\Hydra Engine` |
-| **Commit at wrap** | *(recorded when the doc set lands — see §6)* |
+| **Commit at wrap** | **`b31cbdb`** — verified by Claude re-cloning, not assumed |
 | **Milestones done** | M1 toolchain · M2 version control |
 | **Next** | **M3 — engine skeleton + CMake** |
 | **Engine code written** | **none yet.** `hello.cpp` is a toolchain proof, not engine code. |
@@ -131,13 +131,22 @@ not a data move.
 
 ## 6. OPEN AT WRAP
 
-- **The doc set above has been generated but NOT yet placed or committed.**
-  First action of the next session (or the end of this one): place them in
-  `C:\Hydra Engine`, commit, push, **and Claude re-clones to confirm the hash.**
-- Nothing else is half-built. `hello.cpp` and `.gitignore` are committed and
-  pushed at `2f852a6`.
+**Nothing is half-built. M2 is sealed.**
 
----
+The full doc set is placed, committed and pushed. Claude re-cloned and verified
+every file byte-for-byte against what it authored (HY-WRAP step 6). Commit
+trail:
+
+```
+b31cbdb  M2: add .gitattributes - normalise line endings
+5a454e9  M2: lane governance - rules, roadmap, idea register, probe, handover 1
+2f852a6  M1: toolchain proven - MSVC 19.50 compiles and runs hello.cpp
+```
+
+**Carry into M3 (small, not blocking):**
+- Clean the BOM out of `hello.cpp` and `.gitignore` (finding 1 below). Both are
+  PowerShell-written leftovers from M1. M3 restructures the tree anyway.
+- `hello.cpp` is a toolchain proof, not engine code. It moves or dies at M3.
 
 ## 7. FINDINGS / TRAPS ALREADY HIT
 
@@ -146,11 +155,25 @@ not a data move.
    not.** Same family as the PS 5.1 zip-separator bug documented in the NOVA
    lane. `.gitattributes` addresses line endings; **prefer having Claude author
    files and the owner place them, rather than writing source via `Set-Content`.**
+   Where a file *must* be written on Biscuits, use
+   `[IO.File]::WriteAllText($path, $text)` — .NET's default there is UTF-8
+   **without** BOM. Proven at the `.gitattributes` write: first three bytes came
+   back `2A 20 74`, not `EF BB BF`.
+   **Still BOM-carrying (harmless, but log it): `hello.cpp`, `.gitignore`.**
+   In `.gitignore` the BOM stops Git seeing line 1 as a `#` comment, so it is
+   read as a pattern instead — one that matches nothing. Latent, not active.
 2. **The VS Dev Shell rewrites PATH and drops Git.** Fix, process-scoped:
    `$env:PATH = "C:\Program Files\Git\cmd;" + $env:PATH`
 3. **`.ps1` files are blocked by execution policy by default.** Run scripts with
    `powershell -ExecutionPolicy Bypass -File .\tools\probe.ps1`.
-4. **`cl.exe` exists only inside a Dev Shell window.** Not a fault — you *enter*
+4. **A browser will not download a dot-file.** `.gitattributes` silently failed
+   to arrive via the "Claude authors, owner places" route — dot-files are a
+   Unix hidden-file convention and browsers block or rename them. **Any future
+   dot-file must be written on Biscuits with `[IO.File]::WriteAllText`.**
+5. **`.gitattributes` is provably working.** `probe.ps1` is 4,809 bytes as
+   authored and 4,919 in a Linux clone — exactly +110, one byte per line for
+   110 lines, from the `*.ps1 text eol=crlf` rule.
+6. **`cl.exe` exists only inside a Dev Shell window.** Not a fault — you *enter*
    the compiler's environment. A future milestone should make this one click.
 
 ---
