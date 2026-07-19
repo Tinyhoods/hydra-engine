@@ -1,0 +1,21 @@
+﻿# ---- build output: regenerated every build, NEVER committed ----
+build/
+out/
+*.obj
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# ---- assets: too big for git, and they live on YOUR disk only ----
+assets/
+!assets/test/
+
+# ---- editor / OS noise ----
+.vs/
+.vscode/
+*.user
+Thumbs.db
+desktop.ini
